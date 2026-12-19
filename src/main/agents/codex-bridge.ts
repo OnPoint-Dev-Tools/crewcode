@@ -838,9 +838,22 @@ export async function createCodexBridge(
       if (!threadId) return { ok: false, error: 'codex thread not initialised' }
       if (nativeCompactionActive || manualCompact) return { ok: false, error: 'Codex native compaction is still running' }
       try {
+        const modeConfig = getModeConfig(opts.mode, opts.toolPolicy)
         await request('turn/start', {
           threadId,
           input: [{ type: 'text', text } as JsonValue],
+          // Native thread defaults survive UI mode changes; reassert authority
+          // at each turn so Plan cannot strand Build in a read-only sandbox.
+          approvalPolicy: modeConfig.approvalPolicy,
+          sandboxPolicy: modeConfig.sandbox === 'read-only'
+            ? { type: 'readOnly' }
+            : {
+                type: 'workspaceWrite',
+                writableRoots: [dir],
+                networkAccess: false,
+                excludeTmpdirEnvVar: false,
+                excludeSlashTmp: false,
+              },
         })
         return { ok: true }
       } catch (err) {

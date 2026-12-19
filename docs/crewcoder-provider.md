@@ -305,6 +305,36 @@ approvals or Full access for automatic tool approval with service consent.
 Do not reinterpret an explicit Never selection or automatically make `.git`
 writable to bypass that policy.
 
+### Diagnosing read-only tool rejections
+
+Distinguish CrewCode's execution mode, CrewCoder's approval policy, and the
+nested provider's native tool sandbox. In CrewCoder's hosted-tool configuration,
+Codex native tools deliberately use a read-only sandbox with approvals disabled;
+workspace changes go through the supplied CrewCoder editing tools and their
+approval policy. A rejected native `apply_patch` does not establish that those
+CrewCoder tools are blocked. Capture the actual failed tool name and result
+before attributing a rejection to CrewCode. The installed CrewCoder adapter
+includes guidance telling the model to use its supplied tools; source changes
+alone do not establish that the launched executable includes that guidance.
+Current CrewCoder runtimes also omit native `apply_patch` from Codex's actual
+tool registry for hosted/CrewCoder-tool sessions. They derive a process-only
+model catalogue from the installed CLI with `apply_patch_tool_type: null`,
+preserving other model metadata and the read-only native backstop. Fresh and
+resumed sessions must expose the supplied editing tools without offering the
+blocked native patch tool. This requires rebuilding/updating CrewCoder itself;
+CrewCode's composer mode cannot remove a tool from the child runtime's registry.
+CrewCoder's native MCP lockdown must retain each discovered transport kind in
+its disabled overrides. Codex merges overrides into existing entries; adding a
+stdio command to an HTTP server retains its URL and fails configuration parsing
+even when disabled. A catalogue-probe failure must report the observed status
+and bounded, redacted stderr rather than prescribing an update/login without
+evidence. Verify the installed runtime against both HTTP and stdio MCP entries.
+
+For direct Codex chats, CrewCode supplies the current native sandbox and
+approval policy on every turn. Switching Ask/Plan to Build/Full must replace
+the thread's previous read-only policy without creating a new conversation.
+Ask/Plan and explicitly read-only roles still prohibit edits.
+
 CrewCoder starts with the session's selected `--approval` policy in every agent
 profile, defaulting to `review`. CrewCode applies the current composer mode
 when a `session/request_permission` arrives; policies that emit no request

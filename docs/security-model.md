@@ -366,6 +366,11 @@ cannot be prevented, not what cannot be *contained after the fact*.
      commands fall through to a confirmation prompt instead of auto-approving.
    - **Codex** — defense-in-depth tripwire wired into its approval handler, AND Full Access
      runs under a `workspace-write` sandbox (writes scoped to the workspace, network off).
+     Each `turn/start` explicitly supplies the current approval and sandbox policy,
+     using the resolved host workspace path for local and SSH sessions. This prevents
+     a thread started in Ask/Plan from retaining read-only access after switching to
+     Build/Full, and restores read-only access when switching back. A forced read-only
+     tool policy takes precedence over Full Access. Mode changes preserve the thread.
      The sandbox alone already blocks most of the denylist (`curl|sh`, force-push, `dd`,
      `mkfs`, `sudo`, `chmod /` all need network or out-of-workspace access it denies); the
      only residual is destroying files *inside* the workspace, which is git-recoverable.

@@ -47,6 +47,11 @@ MCP elicitations explicitly; native Full access does not erase a service's own
 consent. Preserve Never/Sandboxed and hosted-tool lockdown. Configured native
 computer-use tools are provider-specific, not a universal backend. See
 `docs/crewcoder-provider.md` and `docs/chat-artifacts.md`.
+Codex must reassert the current sandbox and approval policy on every
+`turn/start`, using the resolved host workspace path. Native thread defaults
+survive mode changes: Plan/Ask must not strand a later Build/Full turn in
+read-only access, and returning to Ask/Plan must restore read-only access.
+Keep forced read-only roles authoritative and preserve the native thread.
 Reuse provider-specific computer-use integrations where available; a universal
 layer is deferred. Claude's built-in CLI computer use is documented as
 macOS-only and interactive-only, so it cannot currently be reused through
